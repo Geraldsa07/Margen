@@ -111,21 +111,37 @@ const CATS={
   ocio:{n:'Ocio',i:'🎬',c:'#3ac7b8'},
   viajes:{n:'Viajes',i:'✈️',c:'#5ac75a'},
   hogar:{n:'Hogar',i:'🏠',c:'#a0825a'},
+  pension:{n:'Pensión alimenticia',i:'👨‍👧',c:'#d1495b'},
+  sinpe:{n:'Pagos SINPE',i:'📲',c:'#2e86ab'},
+  prestamos:{n:'Préstamos y cuotas',i:'🏦',c:'#6b705c'},
+  educacion:{n:'Educación',i:'🎓',c:'#9b5de5'},
+  suscrip:{n:'Suscripciones',i:'📺',c:'#f15bb5'},
+  ropa:{n:'Ropa y calzado',i:'👕',c:'#00b4d8'},
+  mascotas:{n:'Mascotas',i:'🐾',c:'#b08968'},
   otros:{n:'Otros',i:'📦',c:'#8a9a90'}
 };
 const KW={
-  super:['auto mercado','automercado','masxmenos','mas x menos','walmart','pricesmart','maxipali','pali','fresh market','megasuper','perimercado','supermercado','super '],
-  comida:['restaurante','soda ','mcdonald','burger','pizza','cafe','starbucks','kfc','taco','subway','panaderia','heladeria','pollo','sushi','pops','dominos'],
-  transporte:['sinpe tp','bus ','tren','incofer','uber','didi','gasolin','servicentro','taxi','parqueo','peaje','repretel','marchamo'],
-  salud:['farmacia','fischel','clinica','hospital','medic','dental','laboratorio'],
-  servicios:['kolbi','claro','liberty','netflix','spotify','cnfl','icloud','disney','hbo','recibo','aya ','telecable','tigo'],
-  compras:['amazon','shein','temu','zara','mall','epa ','novex','gollo','ropa','tienda'],
-  ocio:['cine','cinemark','steam','playstation','xbox','gimnasio','teatro','crossfit'],
-  viajes:['hotel','airbnb','booking','airlines','vuelo','avianca','copa air']
+  pension:['pension','alimenticia','alimentaria'],
+  sinpe:['sinpe movil','sinpe móvil'],
+  super:['auto mercado','automercado','masxmenos','mas x menos','walmart','pricesmart','maxipali','pali','fresh market','megasuper','perimercado','supermercado','super ','mini super','minisuper','carniceria','verduleria','feria'],
+  comida:['restaurante','soda ','mcdonald','burger','pizza','cafe','starbucks','kfc','taco','subway','panaderia','heladeria','pollo','sushi','pops','dominos','bar ','cafeteria','comida','almuerzo','cena','desayuno','delivery','ubereats','uber eats','rappi'],
+  transporte:['sinpe tp','bus ','tren','incofer','uber','didi','gasolin','servicentro','taxi','parqueo','peaje','repretel','marchamo','estacion de servicio','combustible','rtv','dekra','lavacar','taller','llantas','repuestos'],
+  salud:['farmacia','fischel','sucre','la bomba','clinica','hospital','medic','dental','dentista','laboratorio','optica','ccss','doctor','psicolog'],
+  servicios:['kolbi','claro','liberty','cnfl','recibo','aya ','telecable','tigo','movistar','ice ','electricidad','internet','agua ','coopelesca','coopeguanacaste','jasec','esph','cable'],
+  suscrip:['netflix','spotify','disney','hbo','max ','youtube','icloud','apple.com','google one','prime video','amazon prime','chatgpt','openai','claude','crunchyroll','paramount','suscripcion'],
+  prestamos:['conape','prestamo','cuota','hipoteca','leasing','coopenae','coopeservidores','credito personal'],
+  educacion:['colegio','escuela','universidad','ucr','matricula','curso','udemy','coursera','libreria','uned','tec cr','inglés','ingles','academia'],
+  ropa:['zara','shein','temu','h&m','adidas','nike','ropa','zapater','calzado','bershka','pull and bear','tienda de ropa'],
+  mascotas:['veterinari','mascota','petsmart','purina','pet '],
+  hogar:['epa ','novex','ferreteria','construplaza','el lagar','muebles','importadora','gollo','ikea','lavanderia'],
+  compras:['amazon','mall','tienda','aliexpress','ebay'],
+  ocio:['cine','cinemark','cinepolis','steam','playstation','xbox','nintendo','gimnasio','gym','teatro','crossfit','concierto','boleto','ticket'],
+  viajes:['hotel','airbnb','booking','airlines','vuelo','avianca','copa air','aeropuerto']
 };
 function guessCat(name){
   const k=norm(name);if(!k)return null;
   if(S.merchants[k])return S.merchants[k].cat;
+  const pp=String(name).split(' · ')[0],kp=norm(pp);if(kp&&kp!==k&&S.merchants[kp])return S.merchants[kp].cat;
   for(const c in KW)for(const w of KW[c])if((' '+k+' ').includes(w.trim().length<5?' '+w.trim()+' ':w.trim()))return c;
   return null;
 }
@@ -425,6 +441,7 @@ function vSet(){
   '<div class="card"><h2>General</h2>'+
   '<div class="field"><label>Tipo de cambio (₡ por $1)</label><input type="text" inputmode="decimal" data-s="rate" value="'+esc(S.settings.rate)+'"></div>'+
   '<div class="field" style="margin:0"><label>Moneda por defecto de los gastos</label><select data-s="cur"><option value="CRC"'+(S.settings.cur==='CRC'?' selected':'')+'>Colones (₡)</option><option value="USD"'+(S.settings.cur==='USD'?' selected':'')+'>Dólares ($)</option></select></div></div>'+
+  '<div class="card"><h2>Categorías</h2><p class="small mut" style="margin-top:0">Vuelve a clasificar los gastos que quedaron en “Otros” usando el comercio. Los que ya cambiaste a mano no se tocan.</p><button class="btn sec" data-a="recat">Reclasificar gastos en Otros</button></div>'+
   '<div class="card"><h2>Alerta de saldo bajo</h2><div class="field" style="margin:0"><label>Avisar cuando una cuenta tenga menos de (₡)</label><input type="text" inputmode="decimal" data-s="lowBal" value="'+esc(S.settings.lowBal)+'"></div></div>'+
   '<div class="card"><h2>Gastos desde el correo</h2><p class="small mut" style="margin-top:0">Lee los avisos de BAC, BP y BCR en tu Gmail (script de Google). Los gastos nuevos aparecen en Inicio para confirmarlos.</p>'+
   '<div class="field"><label>Dirección del script</label><input type="text" data-s="mailUrl" value="'+esc(S.settings.mailUrl)+'" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></div>'+
@@ -728,6 +745,11 @@ const A={
   saveAsk:()=>{const v=parseAmount($('#sv-add').value);if(!(v>0)){toast('Escribe cuánto ahorrar o toca No ahorrar');return}S.settings.saving=saveAmt()+v;snap();save();render();toast('Ahorro: '+fmt(saveAmt(),'CRC'));afterAsk()},
   skipAsk:()=>afterAsk(),
   saveSaving:()=>{const v=parseAmount($('#sv-amt').value);if(!(v>=0)){toast('Escribe un monto');return}S.settings.saving=v;save();closeSheet();render();toast('Ahorro actualizado')},
+  recat:()=>{
+    let n=0;S.expenses.forEach(e=>{if(e.cat==='otros'){const c=guessCat(e.desc);if(c&&c!=='otros'&&CATS[c]){e.cat=c;n++}}});
+    if(!n){toast('No encontré gastos en Otros para reclasificar');return}
+    save();render();toast(n+(n===1?' gasto reclasificado':' gastos reclasificados'));
+  },
   mailOpen:()=>mailSheet(),
   mailTr1:t=>{
     const it=S.mailQ[+t.dataset.i];if(!it)return;

@@ -1,4 +1,4 @@
-const CACHE = 'mi-margen-v24';
+const CACHE = 'mi-margen-v25';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
