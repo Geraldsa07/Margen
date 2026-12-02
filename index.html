@@ -297,14 +297,18 @@ function dailyCard(){
   S.expenses.forEach(e=>{if(e.date in idx)days[idx[e.date]].v+=toCRC(e.amount,e.cur)});
   const sum14=days.reduce((a,q)=>a+q.v,0);
   if(!S.expenses.length)return '<div class="card"><h2>Gasto diario</h2><p class="mut small" style="margin:0">Cuando registres gastos aquí verás cuánto gastas cada día.</p></div>';
-  const mx=Math.max(1,...days.map(q=>q.v)),W=320,H=90,bw=W/14;
-  let svg='<svg viewBox="0 0 '+W+' '+(H+16)+'" width="100%" style="display:block">';
-  days.forEach((q,i)=>{
-    const h=q.v?Math.max(3,q.v/mx*H):0,last=i===13;
-    svg+='<rect x="'+(i*bw+3).toFixed(1)+'" y="'+(H-h).toFixed(1)+'" width="'+(bw-6).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+(last?'var(--accent,#1f9d55)':'var(--accent,#1f9d55)')+'" opacity="'+(last?1:.55)+'"/>';
-    svg+='<text x="'+(i*bw+bw/2).toFixed(1)+'" y="'+(H+12)+'" text-anchor="middle" font-size="9" fill="currentColor" opacity="'+(last?.9:.5)+'">'+q.w+'</text>';
-  });
-  svg+='</svg>';
+  const mk0=ds(now).slice(0,7),byA={};
+  S.expenses.forEach(e=>{if(e.date.startsWith(mk0)){const k=e.accId||'x';byA[k]=(byA[k]||0)+toCRC(e.amount,e.cur)}});
+  const COL=['#2e86ab','#e0a030','#7b5ea7','#d1495b','#1f9d55','#8d99ae'];
+  const parts=Object.entries(byA).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).map((x,i)=>{const ac=S.accounts.find(q=>q.id===x[0]);return {n:ac?ac.name:'Sin cuenta',v:x[1],c:COL[i%COL.length]}});
+  const tot0=parts.reduce((q,x)=>q+x.v,0);
+  let svg='';
+  if(tot0>0){
+    const R=40,C=2*Math.PI*R;let off=0;
+    svg='<div style="display:flex;align-items:center;gap:16px"><svg viewBox="0 0 100 100" width="130" height="130" style="flex:none;transform:rotate(-90deg)"><circle cx="50" cy="50" r="'+R+'" fill="none" stroke="rgba(128,128,128,.15)" stroke-width="18"/>';
+    parts.forEach(x=>{const l=x.v/tot0*C;svg+='<circle cx="50" cy="50" r="'+R+'" fill="none" stroke="'+x.c+'" stroke-width="18" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'"/>';off+=l});
+    svg+='</svg><div style="flex:1;min-width:0">'+parts.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;margin:5px 0"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+x.c+';margin-right:6px"></span>'+x.n+'</span><b>'+money(x.v)+' <span class="mut small">'+Math.round(x.v/tot0*100)+'%</span></b></div>').join('')+'</div></div>';
+  }else svg='<p class="mut small" style="margin:0">Sin gastos este mes todavía.</p>';
   const mk=ds(now).slice(0,7),dn=now.getDate(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
   const mt=monthTotal(mk),avg=mt/dn,proj=avg*dim;
   const pm=new Date(now.getFullYear(),now.getMonth()-1,1),pmk=pm.getFullYear()+'-'+pad(pm.getMonth()+1);
@@ -312,7 +316,7 @@ function dailyCard(){
   const hoy=days[13].v;
   let cmp='';
   if(pmSame>0){const d=mt-pmSame,pc=Math.round(Math.abs(d)/pmSame*100);cmp='<div><span class="mut small">Vs. mes pasado</span><b class="'+(d>0?'bad':'good')+'">'+(d>0?'▲ ':'▼ ')+pc+'%</b></div>'}
-  return '<div class="card"><h2>Gasto diario · últimos 14 días</h2>'+svg+
+  return '<div class="card"><h2>Gasto del mes por cuenta</h2>'+svg+
   '<div class="cols" style="margin-top:12px"><div><span class="mut small">Hoy</span><b>'+money(hoy)+'</b></div><div><span class="mut small">Promedio por día</span><b>'+money(avg)+'</b></div></div>'+
   '<div class="cols" style="margin-top:8px"><div><span class="mut small">Proyección del mes</span><b>'+money(proj)+'</b></div>'+(cmp||'<div><span class="mut small">Últimos 14 días</span><b>'+money(sum14)+'</b></div>')+'</div>'+
   (pmSame>0?'<p class="mut small" style="margin:8px 0 0">Mes pasado a esta fecha: '+money(pmSame)+'</p>':'')+'</div>';
